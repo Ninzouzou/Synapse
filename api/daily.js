@@ -1,28 +1,49 @@
 import { kv } from '@vercel/kv';
 
+async function safeKvGet(key) {
+  try {
+    return await kv.get(key);
+  } catch (err) {
+    console.warn('KV indisponible (lecture):', err.message);
+    return null;
+  }
+}
+
+async function safeKvSet(key, value, options) {
+  try {
+    await kv.set(key, value, options);
+  } catch (err) {
+    console.warn('KV indisponible (écriture):', err.message);
+  }
+}
+
 export default async function handler(req, res) {
+  if (req.method !== 'GET') {
+    return res.status(405).json({ error: 'Méthode non autorisée' });
+  }
+
   const today = new Date().toISOString().split('T')[0];
   const cacheKey = `synapse_daily_${today}`;
   const historyKey = 'synapse_history';
 
   try {
-    // 1. Retour instantané si déjà généré aujourd'hui
-    const cached = await kv.get(cacheKey);
-    if (cached) {
+    // 1. Retour instantané si déjà en cache pour aujourd'hui
+    const cached = await safeKvGet(cacheKey);
+    if (cached && cached.themes) {
       return res.status(200).json(cached);
     }
 
-    // 2. Récupération de l'historique anti-répétition (30 derniers jours)
-    const history = (await kv.get(historyKey)) || { motus: [], debats: [] };
-    const bannedMotus = history.motus.slice(-30).join(', ') || 'Aucun';
-    const bannedDebats = history.debats.slice(-30).join(' | ') || 'Aucun';
+    // 2. Historique anti-répétition (30 derniers jours)
+    const history = (await safeKvGet(historyKey)) || { motus: [], debats: [] };
+    const bannedMotus = (history.motus || []).slice(-30).join(', ') || 'Aucun';
+    const bannedDebats = (history.debats || []).slice(-30).join(' | ') || 'Aucun';
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return res.status(500).json({ error: 'GEMINI_API_KEY manquante dans Vercel.' });
     }
 
-    // 3. Super Prompt complet pour les 9 thèmes hors maths + Débat + Mini-jeux
+    // 3. Super Prompt complet
     const prompt = `Tu es un concepteur pédagogique exigeant pour l'application d'entraînement cérébral "Synapse" (niveau adulte cultivé, intermédiaire à difficile).
 Génère le pack du jour pour la date ${today}.
 
@@ -50,9 +71,7 @@ STRUCTURE JSON EXACTE ATTENDUE :
     "question": "Question ouverte inédite ?"
   },
   "themes": {
-    "Économie": [
-      { "q": "Question ?", "a": ["réponse 1", "variante"], "exp": "Explication concise en 1 phrase." }
-    ],
+    "Économie": [{ "q": "Question ?", "a": ["réponse 1", "variante"], "exp": "Explication concise en 1 phrase." }],
     "Science": [],
     "Culture": [],
     "Géographie": [],
@@ -98,20 +117,9 @@ STRUCTURE JSON EXACTE ATTENDUE :
     }
 
     const geminiJson = await geminiRes.json();
-    const rawText = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text;
-    const dailyData = JSON.parse(rawText);
+    const rawText = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const cleaned = rawText.replace(/^```json\s*|\s*```$/g, '').trim();
+    const dailyData = JSON.parse(cleaned);
 
-    // 4. Mise en cache 24h et mise à jour de l'historique
-    await kv.set(cacheKey, dailyData, { ex: 86400 });
-
-    const updatedHistory = {
-      motus: [...history.motus, dailyData.motus].filter(Boolean).slice(-30),
-      debats: [...history.debats, dailyData.debat?.question].filter(Boolean).slice(-30)
-    };
-    await kv.set(historyKey, updatedHistory);
-
-    return res.status(200).json(dailyData);
-  } catch (error) {
-    return res.status(500).json({ error: 'Erreur serveur', message: error.message });
-  }
-}
+    if (!dailyData || !dailyData.themes) {
+      return res.status(502).json({ error: 'Réponse
