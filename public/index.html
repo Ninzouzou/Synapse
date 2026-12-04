@@ -1,295 +1,1412 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Synapse - Entraînement Cérébral</title>
-    <style>
-        :root {
-            --bg-color: #0b0f19; --card-bg: #131b2e; --border-color: #1e293b;
-            --text-main: #f8fafc; --text-muted: #94a3b8;
-            --accent: #38bdf8; --accent-hover: #0ea5e9;
-            --danger: #f43f5e; --success: #22c55e; --warning: #f59e0b;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--bg-color); color: var(--text-main); display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-        
-        #app {
-            width: 100%; max-width: 480px; height: 100vh; max-height: 900px;
-            background-color: var(--bg-color); display: flex; flex-direction: column;
-            position: relative; overflow: hidden; border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color);
-        }
-        @media (min-width: 481px) { #app { border-radius: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5); border: 1px solid var(--border-color); } }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SYNAPSE</title>
+  <style>
+    :root {
+      --bg: #0B0E14;
+      --surface: #131822;
+      --surface-2: #1A2130;
+      --border: #232B3A;
+      --text: #F1F5F9;
+      --muted: #8B95A5;
+      --accent: #3B82F6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --success: #22C55E;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
 
-        header { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); }
-        .logo { font-size: 1.25rem; font-weight: 700; }
-        .stats-badge { display: flex; gap: 12px; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
-        .stat-item { display: flex; align-items: center; gap: 4px; background: var(--card-bg); padding: 6px 10px; border-radius: 20px; border: 1px solid var(--border-color); }
-        .stat-item span { color: var(--accent); }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-        .content { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
-        h1 { font-size: 1.5rem; font-weight: 600; margin-bottom: 4px; }
-        p.subtitle { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px; }
+    body {
+      background: #06080C;
+      color: var(--text);
+      font-family: var(--sans);
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
 
-        .card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; cursor: pointer; transition: all 0.2s ease; }
-        .card:active { transform: scale(0.98); }
-        .card-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; }
-        .card-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    #app {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+    }
 
-        .btn { background-color: var(--accent); color: #0b0f19; border: none; border-radius: 12px; padding: 14px 20px; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%; transition: background-color 0.2s; }
-        .btn:hover { background-color: var(--accent-hover); }
-        .btn-secondary { background-color: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
-        
-        input[type="text"] { width: 100%; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px 16px; color: var(--text-main); font-size: 1.1rem; outline: none; margin-bottom: 15px; }
-        input:focus { border-color: var(--accent); }
+    /* HEADER */
+    header {
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
 
-        /* SÉANCE STYLES */
-        .phase-indicator { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); font-weight: 700; margin-bottom: 10px; }
-        .question-box { font-size: 1.2rem; font-weight: 500; line-height: 1.5; margin-bottom: 20px; }
-        .feedback-box { background-color: var(--card-bg); border-left: 4px solid var(--accent); padding: 16px; border-radius: 0 12px 12px 0; margin-bottom: 20px; font-size: 0.95rem; line-height: 1.4; }
-        .feedback-box.correct { border-left-color: var(--success); }
-        .feedback-box.incorrect { border-left-color: var(--danger); }
+    .brand {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: var(--text);
+    }
 
-        /* CANVAS BROUILLON */
-        .canvas-container { position: relative; width: 100%; height: 160px; background-color: #000; border: 1px dashed var(--border-color); border-radius: 12px; margin-bottom: 15px; touch-action: none; }
-        .canvas-hint { position: absolute; top: 10px; left: 10px; font-size: 0.75rem; color: #555; pointer-events: none; }
-        canvas { width: 100%; height: 100%; border-radius: 12px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
 
-        /* MEMORY GAME */
-        .memory-pair { background: var(--card-bg); border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.9rem; border-left: 3px solid var(--warning);}
-        .badge-tag { font-size: 0.75rem; background: rgba(56, 189, 248, 0.1); color: var(--accent); padding: 4px 8px; border-radius: 6px; font-weight: 500; }
-    </style>
+    .pill .sep { width: 1px; height: 12px; background: var(--border); }
+    .pill .val { color: var(--accent); }
+
+    /* MAIN */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* BOTTOM NAV */
+    nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 14px 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s;
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    /* TYPO & COMMON */
+    .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .greeting {
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-ghost { background: transparent; color: var(--muted); border-color: var(--border); padding: 8px 12px; font-size: 0.78rem; width: auto; }
+
+    .cta-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cta-sub { font-size: 0.75rem; color: var(--muted); }
+
+    /* SUBJECTS GRID (10 subjects, 5 max) */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .counter-badge {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .subject-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 13px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.15s;
+    }
+
+    .subject-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .subject-btn .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      border: 1.5px solid var(--border);
+    }
+
+    .subject-btn.selected .dot {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .shake { animation: shake 0.25s ease; }
+
+    /* INPUTS */
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--accent); }
+
+    /* SESSION HUD */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-pill {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .timer-pill.warn { color: var(--warning); border-color: var(--warning); }
+    .timer-pill.danger { color: var(--danger); border-color: var(--danger); }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s linear, background 0.25s;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    .feedback {
+      padding: 14px;
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .feedback.ok { border-left-color: var(--success); background: var(--success-soft); }
+    .feedback.ko { border-left-color: var(--danger); background: var(--danger-soft); }
+
+    /* TRADERMATH ARENA */
+    .tm-equation {
+      font-family: var(--mono);
+      font-size: 2.3rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 24px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      letter-spacing: 0.04em;
+      transition: border-color 0.1s, background 0.1s;
+    }
+
+    .tm-equation.flash-ok {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .tm-answer-display {
+      font-family: var(--mono);
+      font-size: 1.7rem;
+      font-weight: 700;
+      text-align: center;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--accent);
+    }
+
+    .tm-numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .num-key {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      font-weight: 600;
+      padding: 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .num-key:active { background: var(--surface-2); transform: scale(0.97); }
+    .num-key.action { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); }
+    .num-key.submit { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi-val { font-family: var(--mono); font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+
+    /* SCRATCHPAD */
+    .scratch-wrap {
+      position: relative;
+      height: 120px;
+      background: #07090E;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      touch-action: none;
+    }
+    .scratch-hint {
+      position: absolute; top: 8px; left: 10px;
+      font-size: 0.7rem; color: var(--muted); pointer-events: none;
+    }
+    canvas { width: 100%; height: 100%; display: block; border-radius: 10px; }
+
+    /* MOTUS */
+    .motus-grid { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+    .motus-row { display: flex; gap: 5px; }
+    .motus-cell {
+      width: 34px; height: 38px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 1rem; font-weight: 700;
+      border: 1px solid var(--border); border-radius: 6px;
+      background: var(--surface);
+    }
+    .motus-cell.exact { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .motus-cell.present { background: var(--warning); border-color: var(--warning); color: #0B0E14; border-radius: 50%; }
+    .motus-cell.absent { background: var(--surface-2); color: var(--muted); }
+
+    .kb { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .kb-row { display: flex; justify-content: center; gap: 4px; }
+    .kb-key {
+      flex: 1; max-width: 38px; height: 40px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); border-radius: 6px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer;
+    }
+    .kb-key.wide { max-width: 58px; font-size: 0.75rem; }
+    .kb-key.exact { background: var(--danger); border-color: var(--danger); }
+    .kb-key.present { background: var(--warning); color: #0B0E14; border-color: var(--warning); }
+    .kb-key.absent { opacity: 0.35; }
+
+    /* MINI GAMES LIST & OUBLIETTE */
+    .list-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .list-item:active { background: var(--surface-2); }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin: 3px;
+    }
+
+    .friend-msg {
+      padding: 10px 12px;
+      border-left: 2px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .friend-msg strong { color: var(--text); display: block; margin-bottom: 2px; font-size: 0.78rem; }
+  </style>
 </head>
 <body>
-    <div id="app">
-        <header>
-            <div class="logo">Synapse</div>
-            <div class="stats-badge">
-                <div class="stat-item">🔥 <span id="streak-count">1</span>j</div>
-                <div class="stat-item">⚡ <span id="score-count">0</span></div>
+  <div id="app">
+    <header>
+      <div class="brand">SYNAPSE</div>
+      <div class="pill">
+        <span>🔥 <span id="hdr-streak" class="val">1</span>j</span>
+        <span class="sep"></span>
+        <span>⚡ <span id="hdr-points" class="val">0</span></span>
+      </div>
+    </header>
+
+    <main id="view"></main>
+
+    <nav>
+      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">Home</button>
+      <button class="nav-btn" data-tab="debat" onclick="switchTab('debat')">Le Débat</button>
+      <button class="nav-btn" data-tab="minijeux" onclick="switchTab('minijeux')">Mini jeux</button>
+      <button class="nav-btn" data-tab="oubliette" onclick="switchTab('oubliette')">Oubliette</button>
+    </nav>
+  </div>
+
+  <script>
+    /* ======================== CONSTANTES & DONNÉES ======================== */
+    const ALL_SUBJECTS = [
+      "Mathématiques", "Économie", "Science", "Culture",
+      "Géographie", "Histoire", "Mythologie", "Sport", "Langue", "Train"
+    ];
+
+    const BORDER_COUNTRIES = [
+      { country: "France", borders: ["espagne", "andorre", "monaco", "italie", "suisse", "allemagne", "luxembourg", "belgique"] },
+      { country: "Suisse", borders: ["france", "allemagne", "autriche", "liechtenstein", "italie"] },
+      { country: "Allemagne", borders: ["danemark", "pologne", "republique tcheque", "tchequie", "autriche", "suisse", "france", "luxembourg", "belgique", "pays-bas"] },
+      { country: "Italie", borders: ["france", "suisse", "autriche", "slovenie", "saint-marin", "vatican"] },
+      { country: "Belgique", borders: ["france", "luxembourg", "allemagne", "pays-bas"] },
+      { country: "Espagne", borders: ["portugal", "france", "andorre"] },
+      { country: "Autriche", borders: ["allemagne", "republique tcheque", "tchequie", "slovaquie", "hongrie", "slovenie", "italie", "suisse", "liechtenstein"] }
+    ];
+
+    const FALLBACK_DAILY = {
+      date: new Date().toISOString().split('T')[0],
+      motus: "SYNAPSE",
+      debat: {
+        theme: "Nourriture",
+        question: "La madeleine : coque en chocolat ou pépites à l'intérieur ?"
+      },
+      themes: {
+        "Économie": [
+          { q: "Quel acronyme désigne la valeur totale de la production de richesse d'un pays sur une année ?", a: ["pib"], exp: "Le PIB (Produit Intérieur Brut) mesure la richesse créée sur un territoire donné." },
+          { q: "Comment appelle-t-on une baisse généralisée et durable des prix ?", a: ["deflation"], exp: "La déflation est l'inverse de l'inflation et peut freiner la consommation." }
+        ],
+        "Science": [
+          { q: "Quel est le symbole chimique du tungstène ?", a: ["w"], exp: "W vient de l'allemand Wolfram." },
+          { q: "Quelle planète du système solaire possède le plus grand nombre de lunes connues ?", a: ["saturne"], exp: "Saturne dépasse Jupiter avec plus de 140 lunes confirmées." }
+        ],
+        "Culture": [
+          { q: "Qui a peint 'La Persistance de la mémoire' (les montres molles) ?", a: ["dali", "salvador dali"], exp: "Salvador Dalí a réalisé cette toile surréaliste en 1931." },
+          { q: "Quel réalisateur japonais a fondé le Studio Ghibli avec Isao Takahata ?", a: ["miyazaki", "hayao miyazaki"], exp: "Hayao Miyazaki a cofondé le studio en 1985." }
+        ],
+        "Géographie": [
+          { q: "Quelle capitale d'Amérique du Sud est la plus haute du monde ?", a: ["la paz"], exp: "La Paz (Bolivie), en Amérique du Sud, se situe sur l'Altiplano dans la cordillère des Andes." },
+          { q: "Quel pays africain a pour capitale Addis-Abeba ?", a: ["ethiopie"], exp: "L'Éthiopie se situe dans la Corne de l'Afrique, en Afrique de l'Est." }
+        ],
+        "Histoire": [
+          { q: "En quelle année a eu lieu la chute du mur de Berlin ?", a: ["1989"], exp: "Le mur de Berlin est tombé dans la nuit du 9 novembre 1989." },
+          { q: "Quel traité de 1919 a officiellement mis fin à la Première Guerre mondiale ?", a: ["versailles", "traite de versailles"], exp: "Signé le 28 juin 1919 dans la galerie des Glaces." }
+        ],
+        "Mythologie": [
+          { q: "Quel est le nom du chien à trois têtes qui garde l'entrée des Enfers grecs ?", a: ["cerbere"], exp: "Cerbère empêche les morts de quitter le royaume d'Hadès." },
+          { q: "Dans la mythologie nordique, comment se nomme le marteau de Thor ?", a: ["mjolnir", "mjollnir"], exp: "Mjöllnir a été forgé par les nains Brokk et Sindri." }
+        ],
+        "Sport": [
+          { q: "Quelle distance officielle (en km, arrondie à l'entier ou exacte) parcourt-on sur un marathon ?", a: ["42.195", "42,195", "42"], exp: "La distance officielle est fixée à 42,195 km depuis les JO de Londres de 1908." },
+          { q: "Quel joueur détient le record de titres à Roland-Garros ?", a: ["nadal", "rafael nadal"], exp: "Rafael Nadal a remporté 14 fois les Internationaux de France." }
+        ],
+        "Langue": [
+          { q: "Quel adjectif qualifie un serpent qui injecte du venin : venimeux ou vénéneux ?", a: ["venimeux"], exp: "Les animaux sont venimeux, les plantes et champignons sont vénéneux." },
+          { q: "Quelle figure de style consiste à juxtaposer deux mots de sens contraire (ex: 'obscure clarté') ?", a: ["oxymore"], exp: "L'oxymore crée un contraste saisissant au sein d'un même groupe de mots." }
+        ],
+        "Train": [
+          { q: "En quelle année le premier TGV commercial français (Paris-Lyon) a-t-il été mis en service ?", a: ["1981"], exp: "Inauguré en septembre 1981 sur la LGV Sud-Est." },
+          { q: "Comment s'appelle le célèbre train à grande vitesse japonais ?", a: ["shinkansen"], exp: "Lancé en 1964 à l'occasion des JO de Tokyo." }
+        ]
+      },
+      plume: [
+        { auteur: "Guy de Maupassant", oeuvre: "Bel-Ami", phrase: "Ils se sont succédés à la direction du journal sans jamais s'entendre.", mot_faux: "succédés", mot_correct: "succédé", regle: "'Se succéder' est un verbe indirect (succéder à quelqu'un) : son participe passé est invariable." },
+        { auteur: "Émile Zola", oeuvre: "Germinal", phrase: "Les mineurs avaient pallis devant l'annonce de la baisse des salaires.", mot_faux: "pallis", mot_correct: "pâli", regle: "Avec l'auxiliaire avoir et sans COD placé avant, 'pâli' reste invariable et prend un accent circonflexe." },
+        { auteur: "Victor Hugo", oeuvre: "Les Misérables", phrase: "Quoiqu'il fasse, Jean Valjean restait hanté par son passé.", mot_faux: "Quoiqu'il", mot_correct: "Quoi qu'il", regle: "Devant un verbe, 'quoi que' (en deux mots) signifie 'quelle que soit la chose que'." }
+      ],
+      memoire: [
+        { date: "1515", fait: "Bataille de Marignan" },
+        { date: "1492", fait: "Découverte de l'Amérique" },
+        { date: "1789", fait: "Prise de la Bastille" },
+        { date: "1969", fait: "Premier pas sur la Lune" },
+        { date: "1945", fait: "Fin de la Seconde Guerre mondiale" }
+      ]
+    };
+
+    const MOCK_FRIENDS = [
+      { name: "Lucas", text: "Coque en chocolat sans hésiter, ça garde le moelleux." },
+      { name: "Camille", text: "Pépites à l'intérieur ! La coque fond trop vite sur les doigts." },
+      { name: "Théo", text: "Nature bien chaude sortie du four, le reste est hérésie." },
+      { name: "Chloé", text: "Coque chocolat noir, équilibre parfait." }
+    ];
+
+    /* ======================== UTILITAIRES ======================== */
+    const todayStr = () => new Date().toISOString().split('T')[0];
+
+    function normalize(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/^(le |la |les |l'|un |une |des )/i, '')
+        .replace(/[^a-z0-9.,\s-]/g, '')
+        .trim();
+    }
+
+    function createSeededRng(seedStr) {
+      let h = 1779033703 ^ seedStr.length;
+      for (let i = 0; i < seedStr.length; i++) {
+        h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353);
+        h = (h << 13) | (h >>> 19);
+      }
+      return function() {
+        h = Math.imul(h ^ (h >>> 16), 2246822507);
+        h = Math.imul(h ^ (h >>> 13), 3266489909);
+        return ((h ^= h >>> 16) >>> 0) / 4294967296;
+      };
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    /* ======================== ÉTAT GLOBAL ======================== */
+    const saved = JSON.parse(localStorage.getItem('synapse_state_v2') || '{}');
+
+    let state = {
+      tab: 'home',
+      subView: null, // 'session', 'tm_config', 'tm_arena', 'tm_summary', 'motus', 'plume', 'borders', 'memoire'
+      points: saved.points || 0,
+      streak: saved.streak || 1,
+      selectedSubjects: saved.selectedSubjects || ["Mathématiques", "Économie", "Géographie", "Sport", "Langue"],
+      oubliette: saved.oubliette || [],
+      debatesAnswered: saved.debatesAnswered || {},
+      daily: FALLBACK_DAILY,
+      loadingApi: true,
+
+      // Session 10 min
+      globalTimer: null,
+      globalLeft: 600,
+      phase1Queue: [],
+      phase1Index: 0,
+      phase1Score: 0,
+      phase1Feedback: null,
+
+      // TraderMath 3 min
+      tmTimer: null,
+      tmDuration: 180,
+      tmLeft: 180,
+      tmPreset: 'trader', // standard | trader | expert
+      tmOps: { add: true, sub: true, mul: true, div: true, pct: false },
+      tmAutoValidate: true,
+      tmRng: null,
+      tmCurrent: null,
+      tmInput: '',
+      tmStats: null,
+      tmShowScratch: false,
+      tmFlash: false,
+
+      // Mini-jeux
+      motus: null,
+      plumeIdx: 0,
+      plumeFb: null,
+      bordersFound: [],
+      bordersRevealed: false,
+      memoStage: 'learn',
+      memoIdx: 0,
+      memoFb: null
+    };
+
+    function persist() {
+      localStorage.setItem('synapse_state_v2', JSON.stringify({
+        points: state.points,
+        streak: state.streak,
+        selectedSubjects: state.selectedSubjects,
+        oubliette: state.oubliette,
+        debatesAnswered: state.debatesAnswered
+      }));
+      document.getElementById('hdr-points').textContent = state.points;
+      document.getElementById('hdr-streak').textContent = state.streak;
+    }
+
+    function clearTimers() {
+      if (state.globalTimer) { clearInterval(state.globalTimer); state.globalTimer = null; }
+      if (state.tmTimer) { clearInterval(state.tmTimer); state.tmTimer = null; }
+    }
+
+    function addOubliette(theme, q, answer, exp) {
+      const due = new Date();
+      due.setDate(due.getDate() + 4);
+      state.oubliette.unshift({
+        id: Date.now() + Math.random(),
+        theme, q, answer, exp,
+        dueDate: due.toISOString().split('T')[0],
+        open: false
+      });
+      persist();
+    }
+
+    /* ======================== CHARGEMENT API GEMINI ======================== */
+    async function loadDailyContent() {
+      try {
+        const res = await fetch('/api/daily');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.themes) state.daily = data;
+        }
+      } catch (e) {
+        console.log('Mode local (fallback actif)');
+      } finally {
+        state.loadingApi = false;
+        render();
+      }
+    }
+
+    /* ======================== NAVIGATION ======================== */
+    function switchTab(tab) {
+      clearTimers();
+      state.tab = tab;
+      state.subView = null;
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      render();
+    }
+
+    function render() {
+      persist();
+      const view = document.getElementById('view');
+      if (state.subView === 'session') return renderPhase1(view);
+      if (state.subView === 'tm_config') return renderTmConfig(view);
+      if (state.subView === 'tm_arena') return renderTmArena(view);
+      if (state.subView === 'tm_summary') return renderTmSummary(view);
+      if (state.subView === 'motus') return renderMotus(view);
+      if (state.subView === 'plume') return renderPlume(view);
+      if (state.subView === 'borders') return renderBorders(view);
+      if (state.subView === 'memoire') return renderMemoire(view);
+
+      if (state.tab === 'home') renderHome(view);
+      else if (state.tab === 'debat') renderDebat(view);
+      else if (state.tab === 'minijeux') renderMiniJeux(view);
+      else if (state.tab === 'oubliette') renderOubliette(view);
+    }
+
+    /* ======================== TAB 1 : HOME ======================== */
+    function toggleSubject(subj, btnEl) {
+      const idx = state.selectedSubjects.indexOf(subj);
+      if (idx > -1) {
+        state.selectedSubjects.splice(idx, 1);
+      } else {
+        if (state.selectedSubjects.length >= 5) {
+          btnEl.classList.add('shake');
+          setTimeout(() => btnEl.classList.remove('shake'), 260);
+          return;
+        }
+        state.selectedSubjects.push(subj);
+      }
+      persist();
+      render();
+    }
+
+    function renderHome(view) {
+      const count = state.selectedSubjects.length;
+      view.innerHTML = `
+        <div class="greeting">SALUT NINZOZO</div>
+
+        <div class="cta-box">
+          <button class="btn btn-primary" ${count !== 5 ? 'disabled style="opacity:0.45"' : ''} onclick="startDailySession()">
+            PRÊT ?
+          </button>
+          <div class="cta-sub">10 min · dont 3 min calcul mental ${state.loadingApi ? '· synchro IA...' : ''}</div>
+        </div>
+
+        <div class="section-head">
+          <span class="eyebrow">Thèmes du jour</span>
+          <span class="counter-badge">${count}/5 sélectionnés</span>
+        </div>
+
+        <div class="subjects-grid">
+          ${ALL_SUBJECTS.map(s => {
+            const sel = state.selectedSubjects.includes(s);
+            return `<button class="subject-btn ${sel ? 'selected' : ''}" onclick="toggleSubject('${s}', this)">
+              <span>${s}</span><span class="dot"></span>
+            </button>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /* ======================== SÉANCE 10 MIN — PHASE 1 ======================== */
+    function startDailySession() {
+      clearTimers();
+      state.globalLeft = 600; // 10:00
+      state.phase1Queue = [];
+      state.phase1Index = 0;
+      state.phase1Score = 0;
+      state.phase1Feedback = null;
+
+      state.selectedSubjects.forEach(subj => {
+        if (subj === 'Mathématiques') return; // Géré en Phase 2 TraderMath
+        const list = state.daily.themes?.[subj] || FALLBACK_DAILY.themes[subj] || [];
+        list.slice(0, 2).forEach(item => {
+          state.phase1Queue.push({ theme: subj, ...item });
+        });
+      });
+
+      state.subView = 'session';
+      state.globalTimer = setInterval(() => {
+        state.globalLeft--;
+        const el = document.getElementById('global-clock');
+        if (el) el.textContent = formatTime(state.globalLeft);
+        // Si on atteint 03:00 restants (7 min écoulées), bascule auto vers Phase 2 TraderMath
+        if (state.globalLeft <= 180 && state.subView === 'session') {
+          openTraderMathConfig();
+        }
+      }, 1000);
+
+      if (state.phase1Queue.length === 0) openTraderMathConfig();
+      else render();
+    }
+
+    function renderPhase1(view) {
+      const q = state.phase1Queue[state.phase1Index];
+      if (!q) return openTraderMathConfig();
+
+      const progress = ((state.phase1Index) / state.phase1Queue.length) * 100;
+      view.innerHTML = `
+        <div class="hud">
+          <button class="btn btn-ghost" onclick="switchTab('home')">Quitter</button>
+          <span class="timer-pill" id="global-clock">${formatTime(state.globalLeft)}</span>
+          <button class="btn btn-ghost" style="color:var(--accent); border-color:var(--accent);" onclick="openTraderMathConfig()">Sprint Maths →</button>
+        </div>
+
+        <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
+
+        <div class="eyebrow">Phase 1 · ${q.theme} (${state.phase1Index + 1}/${state.phase1Queue.length})</div>
+        <div class="question-text">${q.q}</div>
+
+        ${state.phase1Feedback ? `
+          <div class="feedback ${state.phase1Feedback.ok ? 'ok' : 'ko'}">
+            <strong>${state.phase1Feedback.ok ? '✓ Exact (+10 pts)' : `✗ Réponse : ${q.a[0]}`}</strong><br/>
+            ${q.exp}
+          </div>
+          <button class="btn btn-primary" onclick="nextPhase1()">Continuer</button>
+        ` : `
+          <form onsubmit="submitPhase1(event)" style="display:flex; flex-direction:column; gap:12px;">
+            <input type="text" id="p1-input" placeholder="Ta réponse..." autocomplete="off" autofocus />
+            <button type="submit" class="btn btn-primary">Valider</button>
+          </form>
+        `}
+      `;
+      if (!state.phase1Feedback) document.getElementById('p1-input')?.focus();
+    }
+
+    function submitPhase1(e) {
+      e.preventDefault();
+      const q = state.phase1Queue[state.phase1Index];
+      const userNorm = normalize(document.getElementById('p1-input').value);
+      const accepted = (Array.isArray(q.a) ? q.a : [q.a]).map(normalize);
+      const ok = accepted.includes(userNorm);
+
+      if (ok) {
+        state.points += 10;
+        state.phase1Score++;
+      } else {
+        addOubliette(q.theme, q.q, q.a[0], q.exp);
+      }
+      state.phase1Feedback = { ok };
+      render();
+    }
+
+    function nextPhase1() {
+      state.phase1Index++;
+      state.phase1Feedback = null;
+      if (state.phase1Index >= state.phase1Queue.length) openTraderMathConfig();
+      else render();
+    }
+
+    /* ======================== PHASE 2 : TRADERMATH (3 MIN) ======================== */
+    function openTraderMathConfig() {
+      clearTimers();
+      state.subView = 'tm_config';
+      render();
+    }
+
+    function setTmPreset(p) {
+      state.tmPreset = p;
+      render();
+    }
+
+    function toggleTmOp(op) {
+      const activeCount = Object.values(state.tmOps).filter(Boolean).length;
+      if (state.tmOps[op] && activeCount <= 1) return;
+      state.tmOps[op] = !state.tmOps[op];
+      render();
+    }
+
+    function renderTmConfig(view) {
+      const ops = [
+        ['add', '+ Addition'], ['sub', '− Soustraction'],
+        ['mul', '× Multiplication'], ['div', '÷ Division'], ['pct', '% Pourcentage']
+      ];
+      view.innerHTML = `
+        <div class="hud">
+          <button class="btn btn-ghost" onclick="switchTab('home')">Quitter</button>
+          <span class="eyebrow" style="color:var(--accent)">Phase 2 · TraderMath</span>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <div class="eyebrow" style="margin-bottom:8px;">Difficulté</div>
+            <div class="chip-row">
+              <button class="chip ${state.tmPreset==='standard'?'active':''}" onclick="setTmPreset('standard')">Standard</button>
+              <button class="chip ${state.tmPreset==='trader'?'active':''}" onclick="setTmPreset('trader')">Trader (Rapide)</button>
+              <button class="chip ${state.tmPreset==='expert'?'active':''}" onclick="setTmPreset('expert')">Expert (0–1000)</button>
             </div>
-        </header>
-        <div class="content" id="main-content"></div>
-    </div>
+          </div>
 
-    <script>
-        // DONNÉES DE SECOURS (Si l'API Gemini n'est pas encore connectée)
-        let dailyData = {
-            culture: [
-                { q: "Quelle capitale d'Amérique du Sud est la plus haute du monde ?", a: "la paz", exp: "La Paz (Bolivie) culmine à 3 640 m. Elle est située sur l'Altiplano, dans la cordillère des Andes." }
-            ],
-            plume: [
-                { phrase: "Ils se sont succédés à ce poste.", mot_faux: "succédés", mot_correct: "succédé", regle: "Le verbe se succéder est intransitif (succéder à qui ?), le participe passé ne s'accorde donc jamais." }
-            ],
-            memoire: [
-                { date: "1515", fait: "Bataille de Marignan" },
-                { date: "1492", fait: "Découverte de l'Amérique" },
-                { date: "1789", fait: "Prise de la Bastille" }
-            ]
-        };
+          <div>
+            <div class="eyebrow" style="margin-bottom:8px;">Opérations actives</div>
+            <div class="chip-row">
+              ${ops.map(([k, lbl]) => `<button class="chip ${state.tmOps[k]?'active':''}" onclick="toggleTmOp('${k}')">${lbl}</button>`).join('')}
+            </div>
+          </div>
 
-        let state = {
-            screen: 'home', score: 0, streak: 1, sessionPhase: 0, 
-            questionsQueue: [], currentQ: null, feedback: null, revisionsList: [], memoryPairs: []
-        };
+          <label style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem;">
+            <span>Validation automatique</span>
+            <input type="checkbox" ${state.tmAutoValidate ? 'checked' : ''} onchange="state.tmAutoValidate=this.checked" />
+          </label>
+        </div>
 
-        // CHARGEMENT API
-        async function loadDailyData() {
-            try {
-                // Dé-commente cette ligne quand l'API Vercel sera prête
-                // const res = await fetch('/api/daily'); 
-                // dailyData = await res.json();
-            } catch (e) { console.log("Utilisation des données locales."); }
-            render();
+        <button class="btn btn-primary" onclick="startTraderMath()">Lancer le Sprint (03:00)</button>
+      `;
+    }
+
+    function generateMathProblem() {
+      const rng = state.tmRng;
+      const randInt = (min, max) => Math.floor(rng() * (max - min + 1)) + min;
+      const enabled = Object.keys(state.tmOps).filter(k => state.tmOps[k]);
+      const op = enabled[Math.floor(rng() * enabled.length)];
+
+      let a, b, ans, expr;
+      const lvl = state.tmPreset;
+
+      if (op === 'add') {
+        const max = lvl === 'expert' ? 999 : (lvl === 'trader' ? 250 : 99);
+        a = randInt(10, max); b = randInt(10, max);
+        ans = a + b; expr = `${a} + ${b}`;
+      } else if (op === 'sub') {
+        const max = lvl === 'expert' ? 999 : (lvl === 'trader' ? 250 : 99);
+        a = randInt(20, max); b = randInt(10, a);
+        ans = a - b; expr = `${a} − ${b}`;
+      } else if (op === 'mul') {
+        const maxA = lvl === 'expert' ? 99 : (lvl === 'trader' ? 29 : 15);
+        const maxB = lvl === 'expert' ? 49 : (lvl === 'trader' ? 19 : 12);
+        a = randInt(3, maxA); b = randInt(3, maxB);
+        ans = a * b; expr = `${a} × ${b}`;
+      } else if (op === 'div') {
+        const maxDiv = lvl === 'expert' ? 25 : 15;
+        b = randInt(3, maxDiv);
+        ans = randInt(3, lvl === 'expert' ? 45 : 25);
+        a = b * ans;
+        expr = `${a} ÷ ${b}`;
+      } else {
+        const pcts = [5, 10, 15, 20, 25, 30, 40, 50, 75];
+        a = pcts[Math.floor(rng() * pcts.length)];
+        b = randInt(2, 40) * 20;
+        ans = (a * b) / 100;
+        expr = `${a}% de ${b}`;
+      }
+      return { op, expr, ans: String(ans), startedAt: Date.now() };
+    }
+
+    function startTraderMath() {
+      clearTimers();
+      state.tmLeft = state.tmDuration; // 180s
+      state.tmRng = createSeededRng(`${todayStr()}_${state.tmPreset}`);
+      state.tmInput = '';
+      state.tmShowScratch = false;
+      state.tmStats = {
+        correct: 0, skipped: 0,
+        byOp: { add: 0, sub: 0, mul: 0, div: 0, pct: 0 },
+        times: []
+      };
+      state.tmCurrent = generateMathProblem();
+      state.subView = 'tm_arena';
+
+      state.tmTimer = setInterval(() => {
+        state.tmLeft--;
+        updateTmHud();
+        if (state.tmLeft <= 0) finishTraderMath();
+      }, 1000);
+
+      render();
+    }
+
+    function updateTmHud() {
+      const clock = document.getElementById('tm-clock');
+      const fill = document.getElementById('tm-bar');
+      const qpmEl = document.getElementById('tm-qpm');
+      if (clock) {
+        clock.textContent = formatTime(state.tmLeft);
+        clock.className = 'timer-pill ' + (state.tmLeft <= 10 ? 'danger' : state.tmLeft <= 30 ? 'warn' : '');
+      }
+      if (fill) {
+        const pct = (state.tmLeft / state.tmDuration) * 100;
+        fill.style.width = `${pct}%`;
+        fill.style.background = state.tmLeft <= 10 ? 'var(--danger)' : state.tmLeft <= 30 ? 'var(--warning)' : 'var(--accent)';
+      }
+      if (qpmEl) {
+        const elapsedMin = Math.max(1, state.tmDuration - state.tmLeft) / 60;
+        qpmEl.textContent = `${(state.tmStats.correct / elapsedMin).toFixed(1)}/min`;
+      }
+    }
+
+    function tmKeyPress(k) {
+      if (state.subView !== 'tm_arena') return;
+      if (k === 'DEL') {
+        state.tmInput = state.tmInput.slice(0, -1);
+      } else if (k === 'SKIP') {
+        state.tmStats.skipped++;
+        state.tmInput = '';
+        state.tmCurrent = generateMathProblem();
+        render();
+        return;
+      } else if (k === 'OK') {
+        checkTmAnswer(true);
+        return;
+      } else if (state.tmInput.length < 8) {
+        state.tmInput += k;
+      }
+
+      const disp = document.getElementById('tm-disp');
+      if (disp) disp.textContent = state.tmInput || '·';
+
+      if (state.tmAutoValidate) checkTmAnswer(false);
+    }
+
+    function checkTmAnswer(manual) {
+      if (state.tmInput === state.tmCurrent.ans) {
+        const dt = (Date.now() - state.tmCurrent.startedAt) / 1000;
+        state.tmStats.correct++;
+        state.tmStats.byOp[state.tmCurrent.op]++;
+        state.tmStats.times.push({ expr: state.tmCurrent.expr, dt });
+        state.points += 2;
+        state.tmInput = '';
+        const eq = document.getElementById('tm-eq');
+        if (eq) eq.classList.add('flash-ok');
+        setTimeout(() => {
+          state.tmCurrent = generateMathProblem();
+          render();
+        }, 100);
+      } else if (manual) {
+        state.tmInput = '';
+        const disp = document.getElementById('tm-disp');
+        if (disp) disp.textContent = '·';
+      }
+    }
+
+    function finishTraderMath() {
+      clearTimers();
+      state.subView = 'tm_summary';
+      render();
+    }
+
+    function renderTmArena(view) {
+      const elapsedMin = Math.max(1, state.tmDuration - state.tmLeft) / 60;
+      const qpm = (state.tmStats.correct / elapsedMin).toFixed(1);
+
+      view.innerHTML = `
+        <div class="hud">
+          <span class="timer-pill ${state.tmLeft<=10?'danger':state.tmLeft<=30?'warn':''}" id="tm-clock">${formatTime(state.tmLeft)}</span>
+          <span style="font-family:var(--mono); font-size:0.9rem;">Score <strong>${state.tmStats.correct}</strong></span>
+          <span style="font-family:var(--mono); font-size:0.85rem; color:var(--muted);" id="tm-qpm">${qpm}/min</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="tm-bar" style="width:${(state.tmLeft/state.tmDuration)*100}%"></div>
+        </div>
+
+        <div class="tm-equation" id="tm-eq">${state.tmCurrent.expr}</div>
+        <div class="tm-answer-display" id="tm-disp">${state.tmInput || '·'}</div>
+
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <button class="btn btn-ghost" onclick="state.tmShowScratch=!state.tmShowScratch; render();">${state.tmShowScratch ? 'Masquer brouillon' : 'Brouillon'}</button>
+          <button class="btn btn-ghost" onclick="tmKeyPress('SKIP')">Passer (Tab)</button>
+        </div>
+
+        ${state.tmShowScratch ? `
+          <div class="scratch-wrap">
+            <div class="scratch-hint">Dessine au doigt · double-tap pour effacer</div>
+            <canvas id="scratch-canvas"></canvas>
+          </div>
+        ` : ''}
+
+        <div class="tm-numpad">
+          ${['7','8','9','4','5','6','1','2','3'].map(n => `<button class="num-key" onclick="tmKeyPress('${n}')">${n}</button>`).join('')}
+          <button class="num-key action" onclick="tmKeyPress('DEL')">⌫</button>
+          <button class="num-key" onclick="tmKeyPress('0')">0</button>
+          <button class="num-key submit" onclick="tmKeyPress('OK')">✓</button>
+        </div>
+      `;
+
+      if (state.tmShowScratch) initScratchpad();
+    }
+
+    function renderTmSummary(view) {
+      const s = state.tmStats;
+      const qpm = (s.correct / (state.tmDuration / 60)).toFixed(1);
+      const avg = s.times.length ? (s.times.reduce((a, b) => a + b.dt, 0) / s.times.length).toFixed(2) : '0.00';
+      const slowest = [...s.times].sort((a, b) => b.dt - a.dt).slice(0, 3);
+
+      view.innerHTML = `
+        <div class="eyebrow" style="color:var(--accent)">Bilan de la séance</div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="eyebrow">Calculs résolus</div><div class="kpi-val">${s.correct}</div></div>
+          <div class="kpi"><div class="eyebrow">Rythme (QPM)</div><div class="kpi-val" style="color:var(--accent)">${qpm}</div></div>
+          <div class="kpi"><div class="eyebrow">Temps moyen</div><div class="kpi-val">${avg}s</div></div>
+          <div class="kpi"><div class="eyebrow">Phase 1 Culture</div><div class="kpi-val">${state.phase1Score}/${state.phase1Queue.length}</div></div>
+        </div>
+
+        ${slowest.length ? `
+          <div class="card">
+            <div class="eyebrow" style="margin-bottom:8px;">Calculs les plus lents</div>
+            ${slowest.map(x => `<div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:0.85rem; padding:4px 0;">
+              <span>${x.expr}</span><span style="color:var(--warning)">${x.dt.toFixed(1)}s</span>
+            </div>`).join('')}
+          </div>
+        ` : ''}
+
+        <button class="btn btn-primary" onclick="switchTab('home')">Retour à l'accueil</button>
+      `;
+    }
+
+    /* ======================== TAB 2 : LE DÉBAT ======================== */
+    function renderDebat(view) {
+      const d = state.daily.debat || FALLBACK_DAILY.debat;
+      const key = todayStr();
+      const myAnswer = state.debatesAnswered[key];
+
+      view.innerHTML = `
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="eyebrow" style="color:var(--accent)">Thème : ${d.theme}</div>
+          <div class="question-text">${d.question}</div>
+        </div>
+
+        ${myAnswer ? `
+          <div class="card" style="border-color:var(--accent);">
+            <div class="eyebrow" style="margin-bottom:6px;">Ta réponse</div>
+            <div style="font-size:0.95rem;">${myAnswer}</div>
+          </div>
+          <div class="eyebrow">Réponses du groupe</div>
+          <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+            ${MOCK_FRIENDS.map(f => `<div class="friend-msg"><strong>${f.name}</strong>${f.text}</div>`).join('')}
+          </div>
+        ` : `
+          <form onsubmit="submitDebat(event)" style="display:flex; flex-direction:column; gap:12px;">
+            <input type="text" id="debat-input" placeholder="Entre ta réponse ici..." required />
+            <button type="submit" class="btn btn-primary">Publier (+10 pts)</button>
+          </form>
+        `}
+      `;
+    }
+
+    function submitDebat(e) {
+      e.preventDefault();
+      const val = document.getElementById('debat-input').value.trim();
+      if (!val) return;
+      state.debatesAnswered[todayStr()] = val;
+      state.points += 10;
+      persist();
+      render();
+    }
+
+    /* ======================== TAB 3 : MINI JEUX ======================== */
+    function renderMiniJeux(view) {
+      view.innerHTML = `
+        <div class="eyebrow">Mini-jeux du jour</div>
+        <div class="list-item" onclick="openMotus()">
+          <div><strong>MOTUS</strong><div class="cta-sub">Mot du jour (${(state.daily.motus || 'SYNAPSE').length} lettres)</div></div>
+          <span>→</span>
+        </div>
+        <div class="list-item" onclick="state.subView='plume'; state.plumeIdx=0; state.plumeFb=null; render();">
+          <div><strong>Trouve l'erreur dans la phrase</strong><div class="cta-sub">3 extraits littéraires</div></div>
+          <span>→</span>
+        </div>
+        <div class="list-item" onclick="state.subView='borders'; state.bordersFound=[]; state.bordersRevealed=false; render();">
+          <div><strong>Nomme les pays autour</strong><div class="cta-sub">Frontières exactes du jour</div></div>
+          <span>→</span>
+        </div>
+        <div class="list-item" onclick="state.subView='memoire'; state.memoStage='learn'; state.memoIdx=0; state.memoFb=null; render();">
+          <div><strong>Mémoire historique</strong><div class="cta-sub">5 dates à retenir et restituer</div></div>
+          <span>→</span>
+        </div>
+      `;
+    }
+
+    /* --- MOTUS --- */
+    function openMotus() {
+      const target = normalize(state.daily.motus || 'SYNAPSE').toUpperCase().replace(/[^A-Z]/g, '');
+      if (!state.motus || state.motus.target !== target) {
+        state.motus = { target, guesses: [], current: target[0], done: false, won: false, keyStates: {} };
+      }
+      state.subView = 'motus';
+      render();
+    }
+
+    function motusType(ch) {
+      const m = state.motus;
+      if (!m || m.done) return;
+      if (ch === 'DEL') {
+        if (m.current.length > 1) m.current = m.current.slice(0, -1);
+      } else if (ch === 'ENTER') {
+        if (m.current.length !== m.target.length) return;
+        const evalRow = evaluateMotus(m.current, m.target);
+        m.guesses.push({ word: m.current, eval: evalRow });
+        evalRow.forEach((st, i) => {
+          const letter = m.current[i];
+          if (st === 'exact' || (st === 'present' && m.keyStates[letter] !== 'exact') || !m.keyStates[letter]) {
+            m.keyStates[letter] = st;
+          }
+        });
+        if (m.current === m.target) { m.done = true; m.won = true; state.points += 25; }
+        else if (m.guesses.length >= 6) { m.done = true; }
+        m.current = m.target[0];
+      } else if (m.current.length < m.target.length) {
+        m.current += ch;
+      }
+      render();
+    }
+
+    function evaluateMotus(guess, target) {
+      const res = Array(target.length).fill('absent');
+      const rem = {};
+      for (let i = 0; i < target.length; i++) {
+        if (guess[i] === target[i]) res[i] = 'exact';
+        else rem[target[i]] = (rem[target[i]] || 0) + 1;
+      }
+      for (let i = 0; i < target.length; i++) {
+        if (res[i] === 'exact') continue;
+        if (rem[guess[i]] > 0) { res[i] = 'present'; rem[guess[i]]--; }
+      }
+      return res;
+    }
+
+    function renderMotus(view) {
+      const m = state.motus;
+      const rows = [];
+      for (let r = 0; r < 6; r++) {
+        let cells = '';
+        for (let c = 0; c < m.target.length; c++) {
+          if (r < m.guesses.length) {
+            cells += `<div class="motus-cell ${m.guesses[r].eval[c]}">${m.guesses[r].word[c]}</div>`;
+          } else if (r === m.guesses.length && !m.done) {
+            cells += `<div class="motus-cell">${m.current[c] || (c === 0 ? m.target[0] : '·')}</div>`;
+          } else {
+            cells += `<div class="motus-cell"></div>`;
+          }
         }
+        rows.push(`<div class="motus-row">${cells}</div>`);
+      }
 
-        function render() {
-            const container = document.getElementById('main-content');
-            document.getElementById('score-count').innerText = state.score;
-            document.getElementById('streak-count').innerText = state.streak;
-            
-            if(state.screen === 'home') renderHome(container);
-            else if(state.screen === 'session') renderSession(container);
-            else if(state.screen === 'memory_learn') renderMemoryLearn(container);
+      const kbRows = ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'];
+      view.innerHTML = `
+        <div class="hud">
+          <button class="btn btn-ghost" onclick="state.subView=null; render();">← Retour</button>
+          <span class="eyebrow">MOTUS · ${m.target.length} lettres</span>
+        </div>
+        <div class="motus-grid">${rows.join('')}</div>
+        ${m.done ? `<div class="feedback ${m.won?'ok':'ko'}">${m.won ? '✓ Bravo ! (+25 pts)' : `Mot du jour : ${m.target}`}</div>` : ''}
+        <div class="kb">
+          ${kbRows.map((row, idx) => `<div class="kb-row">
+            ${idx === 2 ? `<button class="kb-key wide" onclick="motusType('ENTER')">OK</button>` : ''}
+            ${row.split('').map(l => `<button class="kb-key ${m.keyStates[l]||''}" onclick="motusType('${l}')">${l}</button>`).join('')}
+            ${idx === 2 ? `<button class="kb-key wide" onclick="motusType('DEL')">⌫</button>` : ''}
+          </div>`).join('')}
+        </div>
+      `;
+    }
+
+    /* --- CHASSE À LA FAUTE --- */
+    function renderPlume(view) {
+      const list = state.daily.plume || FALLBACK_DAILY.plume;
+      const item = list[state.plumeIdx];
+      if (!item) {
+        view.innerHTML = `
+          <div class="feedback ok">✓ Les ${list.length} extraits sont terminés !</div>
+          <button class="btn btn-primary" onclick="state.subView=null; render();">Retour aux Mini-jeux</button>
+        `;
+        return;
+      }
+      view.innerHTML = `
+        <div class="hud">
+          <button class="btn btn-ghost" onclick="state.subView=null; render();">← Retour</button>
+          <span class="eyebrow">Extrait ${state.plumeIdx + 1}/${list.length}</span>
+        </div>
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:8px;">${item.auteur} · ${item.oeuvre}</div>
+          <div class="question-text">"${item.phrase}"</div>
+        </div>
+        ${state.plumeFb ? `
+          <div class="feedback ${state.plumeFb.ok?'ok':'ko'}">
+            <strong>${state.plumeFb.ok ? '✓ Exact (+10 pts)' : `✗ Correction : ${item.mot_correct}`}</strong><br/>
+            ${item.regle}
+          </div>
+          <button class="btn btn-primary" onclick="state.plumeIdx++; state.plumeFb=null; render();">Suivant</button>
+        ` : `
+          <form onsubmit="submitPlume(event)" style="display:flex; flex-direction:column; gap:12px;">
+            <input type="text" id="plume-in" placeholder="Tape le mot corrigé..." autocomplete="off" autofocus />
+            <button type="submit" class="btn btn-primary">Valider</button>
+          </form>
+        `}
+      `;
+    }
+
+    function submitPlume(e) {
+      e.preventDefault();
+      const item = (state.daily.plume || FALLBACK_DAILY.plume)[state.plumeIdx];
+      const val = normalize(document.getElementById('plume-in').value);
+      const ok = val === normalize(item.mot_correct);
+      if (ok) state.points += 10;
+      state.plumeFb = { ok };
+      render();
+    }
+
+    /* --- NOMME LES PAYS AUTOUR --- */
+    function renderBorders(view) {
+      const rng = createSeededRng(todayStr() + '_borders');
+      const target = BORDER_COUNTRIES[Math.floor(rng() * BORDER_COUNTRIES.length)];
+      const total = target.borders.filter(b => b !== 'tchequie').length;
+
+      view.innerHTML = `
+        <div class="hud">
+          <button class="btn btn-ghost" onclick="state.subView=null; render();">← Retour</button>
+          <span class="eyebrow">${state.bordersFound.length}/${total} trouvés</span>
+        </div>
+        <div class="card">
+          <div class="eyebrow">Pays du jour</div>
+          <div class="question-text" style="font-size:1.5rem; font-weight:700; margin-top:4px;">${target.country}</div>
+        </div>
+        <form onsubmit="submitBorder(event)" style="display:flex; gap:8px;">
+          <input type="text" id="border-in" placeholder="Nom d'un pays frontalier..." autocomplete="off" />
+          <button type="submit" class="btn btn-primary" style="width:auto;">OK</button>
+        </form>
+        <div>${state.bordersFound.map(c => `<span class="badge">${c}</span>`).join('')}</div>
+        ${state.bordersRevealed ? `
+          <div class="card">
+            <div class="eyebrow" style="margin-bottom:6px;">Réponses complètes</div>
+            <div>${target.borders.filter(b => b !== 'tchequie').map(c => `<span class="badge">${c}</span>`).join('')}</div>
+          </div>
+        ` : `<button class="btn btn-secondary" onclick="state.bordersRevealed=true; render();">Révéler les réponses</button>`}
+      `;
+    }
+
+    function submitBorder(e) {
+      e.preventDefault();
+      const rng = createSeededRng(todayStr() + '_borders');
+      const target = BORDER_COUNTRIES[Math.floor(rng() * BORDER_COUNTRIES.length)];
+      const input = document.getElementById('border-in');
+      const norm = normalize(input.value);
+      if (target.borders.includes(norm) && !state.bordersFound.includes(norm)) {
+        state.bordersFound.push(norm);
+        state.points += 5;
+      }
+      input.value = '';
+      render();
+    }
+
+    /* --- MÉMOIRE HISTORIQUE --- */
+    function renderMemoire(view) {
+      const pairs = state.daily.memoire || FALLBACK_DAILY.memoire;
+      if (state.memoStage === 'learn') {
+        view.innerHTML = `
+          <div class="hud">
+            <button class="btn btn-ghost" onclick="state.subView=null; render();">← Retour</button>
+            <span class="eyebrow">Mémorisation</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${pairs.map(p => `<div class="card"><strong>${p.date}</strong> — ${p.fait}</div>`).join('')}
+          </div>
+          <button class="btn btn-primary" onclick="state.memoStage='test'; state.memoIdx=0; render();">C'est mémorisé !</button>
+        `;
+      } else {
+        const cur = pairs[state.memoIdx];
+        if (!cur) {
+          view.innerHTML = `
+            <div class="feedback ok">✓ Session mémoire terminée !</div>
+            <button class="btn btn-primary" onclick="state.subView=null; render();">Retour</button>
+          `;
+          return;
         }
+        view.innerHTML = `
+          <div class="hud">
+            <button class="btn btn-ghost" onclick="state.subView=null; render();">← Retour</button>
+            <span class="eyebrow">Rappel ${state.memoIdx + 1}/${pairs.length}</span>
+          </div>
+          <div class="question-text">En quelle année : <strong>${cur.fait}</strong> ?</div>
+          ${state.memoFb ? `
+            <div class="feedback ${state.memoFb.ok?'ok':'ko'}">${state.memoFb.ok ? '✓ Exact (+5 pts)' : `✗ Date : ${cur.date}`}</div>
+            <button class="btn btn-primary" onclick="state.memoIdx++; state.memoFb=null; render();">Suivant</button>
+          ` : `
+            <form onsubmit="submitMemo(event)" style="display:flex; flex-direction:column; gap:12px;">
+              <input type="number" id="memo-in" placeholder="Année..." autofocus />
+              <button type="submit" class="btn btn-primary">Valider</button>
+            </form>
+          `}
+        `;
+      }
+    }
 
-        function renderHome(container) {
-            container.innerHTML = `
-                <div><h1>Synapse</h1><p class="subtitle">Ton rituel quotidien.</p></div>
-                <div class="card" onclick="startDailySession()">
-                    <div class="card-title">Séance Quotidienne <span class="badge-tag">15 min</span></div>
-                    <div class="card-desc">1. Culture (IA)<br>2. Défi Maths<br>3. La Plume<br>4. Consolidation</div>
-                </div>
-                <div class="grid-2">
-                    <div class="card"><div class="card-title">Mini-Jeux</div></div>
-                    <div class="card"><div class="card-title">Révisions</div><div class="card-desc">${state.revisionsList.length} pièges</div></div>
-                </div>
-            `;
-        }
+    function submitMemo(e) {
+      e.preventDefault();
+      const cur = (state.daily.memoire || FALLBACK_DAILY.memoire)[state.memoIdx];
+      const ok = document.getElementById('memo-in').value.trim() === String(cur.date);
+      if (ok) state.points += 5;
+      state.memoFb = { ok };
+      render();
+    }
 
-        // --- SESSION LOGIC ---
-        function startDailySession() {
-            state.screen = 'session';
-            startPhase(1); 
-        }
+    /* ======================== TAB 4 : OUBLIETTE (J+4) ======================== */
+    function renderOubliette(view) {
+      if (state.oubliette.length === 0) {
+        view.innerHTML = `
+          <div class="eyebrow">Oubliette · Révisions J+4</div>
+          <div class="card" style="color:var(--muted); font-size:0.9rem;">
+            Aucune erreur enregistrée pour le moment. Tes pièges de la séance quotidienne apparaîtront ici pour être ancrés à J+4.
+          </div>
+        `;
+        return;
+      }
 
-        function startPhase(phaseNum) {
-            state.sessionPhase = phaseNum;
-            state.feedback = null;
-            state.questionsQueue = [];
-
-            if(phaseNum === 1) { // 1. CULTURE
-                state.questionsQueue = [...dailyData.culture];
-                nextQuestion();
-            } 
-            else if(phaseNum === 2) { // 2. MATHS
-                for(let i=0; i<3; i++) {
-                    const a = Math.floor(Math.random() * 50) + 10;
-                    const b = Math.floor(Math.random() * 50) + 10;
-                    state.questionsQueue.push({ q: `Calcule : ${a} + ${b}`, a: (a+b).toString(), exp: `${a} + ${b} = ${a+b}`, type: 'math' });
-                }
-                nextQuestion();
-            }
-            else if(phaseNum === 3) { // 3. PLUME
-                dailyData.plume.forEach(p => {
-                    state.questionsQueue.push({ q: `Corrige la faute : "${p.phrase}"<br><br><span style="font-size:0.9rem; color:var(--text-muted);">Mot erroné : ${p.mot_faux}</span>`, a: p.mot_correct, exp: p.regle });
-                });
-                nextQuestion();
-            }
-            else if(phaseNum === 4) { // 4. MÉMOIRE
-                state.memoryPairs = [...dailyData.memoire];
-                state.screen = 'memory_learn';
-                render();
-            }
-            else {
-                alert(`Séance terminée ! Score : ${state.score}`);
-                state.screen = 'home'; render();
-            }
-        }
-
-        function nextQuestion() {
-            if(state.questionsQueue.length === 0) { startPhase(state.sessionPhase + 1); return; }
-            state.currentQ = state.questionsQueue.shift();
-            state.feedback = null;
-            render();
-        }
-
-        function renderSession(container) {
-            const pTitle = ["", "1. Culture Générale", "2. Défi Mathématique", "3. La Plume", "4. Consolidation"][state.sessionPhase];
-            const q = state.currentQ;
-
-            let html = `
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                    <button class="btn-secondary" style="padding:6px 12px; font-size:0.8rem; border-radius:8px;" onclick="state.screen='home'; render();">Quitter</button>
-                    <div class="phase-indicator">${pTitle}</div>
-                </div>
-                <div class="question-box">${q.q}</div>
-            `;
-
-            if(state.feedback) {
-                html += `
-                    <div class="feedback-box ${state.feedback.isCorrect ? 'correct' : 'incorrect'}">
-                        <strong>${state.feedback.isCorrect ? '✓ Exact !' : '✗ Faux.'}</strong><br>${q.exp}
-                    </div>
-                    <button class="btn" onclick="nextQuestion()">Continuer</button>
-                `;
-            } else {
-                if(q.type === 'math') {
-                    html += `
-                        <div class="canvas-container">
-                            <div class="canvas-hint">Brouillon (Dessine au doigt, double-tap pour effacer)</div>
-                            <canvas id="math-canvas"></canvas>
-                        </div>
-                    `;
-                }
-                html += `
-                    <form onsubmit="submitAnswer(event)">
-                        <input type="text" id="user-ans" placeholder="Ta réponse..." autocomplete="off" autofocus>
-                        <button type="submit" class="btn">Valider</button>
-                    </form>
-                `;
-            }
-            container.innerHTML = html;
-
-            if(!state.feedback && q.type === 'math') initCanvas();
-            if(!state.feedback && document.getElementById('user-ans')) document.getElementById('user-ans').focus();
-        }
-
-        function submitAnswer(e) {
-            e.preventDefault();
-            const val = document.getElementById('user-ans').value.trim().toLowerCase();
-            const isCorrect = (val === state.currentQ.a.toLowerCase());
-
-            if(isCorrect) state.score += 10;
-            else state.revisionsList.push(state.currentQ); // Ajout J+4
-            
-            state.feedback = { isCorrect };
-            render();
-        }
-
-        // --- MEMORY PHASE ---
-        function renderMemoryLearn(container) {
-            container.innerHTML = `
-                <div class="phase-indicator" style="text-align:center;">4. Consolidation - Mémorisation</div>
-                <p class="subtitle" style="text-align:center;">Mémorise ces faits. Tu devras les retrouver dans un instant.</p>
-                <div style="margin-top: 20px;">
-                    ${state.memoryPairs.map(p => `<div class="memory-pair"><strong>${p.date}</strong> : ${p.fait}</div>`).join('')}
-                </div>
-                <button class="btn" style="margin-top: 20px;" onclick="startMemoryTest()">C'est mémorisé !</button>
-            `;
-        }
-
-        function startMemoryTest() {
-            state.screen = 'session';
-            let testQ = [...state.memoryPairs].sort(() => Math.random() - 0.5);
-            
-            testQ.forEach(p => {
-                state.questionsQueue.push({ q: `En quelle année s'est déroulé : <strong>${p.fait}</strong> ?`, a: p.date, exp: `Rappel : ${p.fait} a eu lieu en ${p.date}.` });
-            });
-
-            if(state.revisionsList.length > 0) {
-                state.questionsQueue.push({ q: "<strong>Mode Révision J+4</strong> : Attention, ce sont tes erreurs passées...", a: "ok", exp: "C'est parti pour l'ancrage durable !" });
-                state.revisionsList.forEach(r => state.questionsQueue.push(r));
-                state.revisionsList = [];
-            }
-            nextQuestion();
-        }
-
-        // --- CANVAS (Brouillon) ---
-        function initCanvas() {
-            const canvas = document.getElementById('math-canvas');
-            if(!canvas) return;
-            const ctx = canvas.getContext('2d');
-            canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
-            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-            let painting = false;
-
-            function draw(e) {
-                if(!painting) return;
-                e.preventDefault();
-                const rect = canvas.getBoundingClientRect();
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-                ctx.lineTo(clientX - rect.left, clientY - rect.top);
-                ctx.stroke(); ctx.beginPath(); ctx.moveTo(clientX - rect.left, clientY - rect.top);
-            }
-            canvas.addEventListener('mousedown', e => { painting = true; draw(e); });
-            canvas.addEventListener('mouseup', () => { painting = false; ctx.beginPath(); });
-            canvas.addEventListener('mousemove', draw);
-            canvas.addEventListener('touchstart', e => { painting = true; draw(e); }, {passive: false});
-            canvas.addEventListener('touchend', () => { painting = false; ctx.beginPath(); });
-            canvas.addEventListener('touchmove', draw, {passive: false});
-
-            let lastTap = 0;
-            canvas.addEventListener('touchend', function(e) {
-                let tapLength = new Date().getTime() - lastTap;
-                if(tapLength < 500 && tapLength > 0) { ctx.clearRect(0, 0, canvas.width, canvas.height); e.preventDefault(); }
-                lastTap = new Date().getTime();
-            });
-        }
-
-        loadDailyData();
-    </script>
-</body>
-</html>
+      view.innerHTML = `
+        <div class="eyebrow">Oubliette · ${state.oubliette.length} carte(s)</div>
+        ${state.oubliette.map(item => `
+          <div class="card" style="cursor:pointer;" onclick="toggleOub
