@@ -122,4 +122,20 @@ STRUCTURE JSON EXACTE ATTENDUE :
     const dailyData = JSON.parse(cleaned);
 
     if (!dailyData || !dailyData.themes) {
-      return res.status(502).json({ error: 'Réponse
+      return res.status(502).json({ error: 'Réponse JSON Gemini incomplète' });
+    }
+
+    // 4. Sauvegarde 24h + historique anti-répétition
+    await safeKvSet(cacheKey, dailyData, { ex: 86400 });
+
+    const updatedHistory = {
+      motus: [...(history.motus || []), dailyData.motus].filter(Boolean).slice(-30),
+      debats: [...(history.debats || []), dailyData.debat?.question].filter(Boolean).slice(-30)
+    };
+    await safeKvSet(historyKey, updatedHistory);
+
+    return res.status(200).json(dailyData);
+  } catch (error) {
+    return res.status(500).json({ error: 'Erreur serveur', message: error.message });
+  }
+}
